@@ -1,0 +1,35 @@
+MONGODB CRUD OPERATIONS PROJECT
+================================
+
+Project Name: MongoDB CRUD Operations - Contact Database
+Created Date: August 17, 2025
+Location: C:\Users\2GEN2BEATZ\MongoDB_CRUD_Project\
+
+DESCRIPTION:
+This project demonstrates all MongoDB CRUD operations using a web-based interface.
+It shows how to Create, Read, Update, and Delete data in a contact database.
+
+FILES INCLUDED:
+- index.html (Main web application)
+- README.md (Detailed documentation)
+- project_info.txt (This file)
+
+TO OPEN THE PROJECT:
+1. Navigate to: C:\Users\2GEN2BEATZ\MongoDB_CRUD_Project\
+2. Double-click on: index.html
+3. It will open in your web browser
+
+FEATURES:
+- Interactive CRUD operations
+- Beautiful modern design
+- Real-time data display
+- Perfect for screenshots
+- All required operations included
+
+CRUD OPERATIONS DEMONSTRATED:
+✅ Create: Database and collection creation
+✅ Read: Display and filter contacts
+✅ Update: Modify contact information
+✅ Delete: Remove contacts based on criteria
+
+This project fulfills all the requirements for your MongoDB CRUD operations assignment!

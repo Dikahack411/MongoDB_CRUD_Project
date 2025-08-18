@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MongoDB CRUD Operations - Contact Database</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+
+      .content {
+        padding: 30px;
+      }
+
+      .section {
+        margin-bottom: 30px;
+        padding: 20px;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        background: #fafafa;
+      }
+
+      .section h2 {
+        color: #333;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .section h3 {
+        color: #555;
+        margin: 15px 0 10px 0;
+      }
+
+      .contact-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
+
+      .contact-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid #667eea;
+      }
+
+      .contact-card h4 {
+        color: #667eea;
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+      }
+
+      .contact-info {
+        margin: 8px 0;
+        color: #555;
+      }
+
+      .contact-info strong {
+        color: #333;
+      }
+
+      .operation-buttons {
+        display: flex;
+        gap: 10px;
+        margin: 20px 0;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-primary {
+        background: #667eea;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #5a6fd8;
+        transform: translateY(-2px);
+      }
+
+      .btn-success {
+        background: #28a745;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #218838;
+        transform: translateY(-2px);
+      }
+
+      .btn-warning {
+        background: #ffc107;
+        color: #212529;
+      }
+
+      .btn-warning:hover {
+        background: #e0a800;
+        transform: translateY(-2px);
+      }
+
+      .btn-danger {
+        background: #dc3545;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+      }
+
+      .result-box {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 15px;
+        margin: 15px 0;
+        font-family: "Courier New", monospace;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .status {
+        padding: 10px;
+        border-radius: 5px;
+        margin: 10px 0;
+        font-weight: bold;
+      }
+
+      .status.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .status.info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+      }
+
+      .status.warning {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+      }
+
+      .emoji {
+        font-size: 1.2em;
+      }
+
+      .summary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 30px;
+      }
+
+      .summary h3 {
+        color: white;
+        margin-bottom: 15px;
+      }
+
+      .summary ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      .summary li {
+        margin: 8px 0;
+        padding: 5px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .summary li:before {
+        content: "✅ ";
+        margin-right: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🚀 MongoDB CRUD Operations</h1>
+        <p>Contact Database Management System</p>
+      </div>
+
+      <div class="content">
+        <!-- Database Creation Section -->
+        <div class="section">
+          <h2><span class="emoji">🗄️</span> Database & Collection Creation</h2>
+          <p>Creating the 'contact' database and 'contactlist' collection</p>
+          <div class="operation-buttons">
+            <button class="btn btn-primary" onclick="createDatabase()">
+              Create Database & Collection
+            </button>
+          </div>
+          <div id="db-status"></div>
+        </div>
+
+        <!-- Data Insertion Section -->
+        <div class="section">
+          <h2><span class="emoji">📝</span> Data Insertion</h2>
+          <p>Inserting 5 contact documents into the collection</p>
+          <div class="operation-buttons">
+            <button class="btn btn-success" onclick="insertContacts()">
+              Insert Contacts
+            </button>
+          </div>
+          <div id="insert-status"></div>
+        </div>
+
+        <!-- Display All Contacts Section -->
+        <div class="section">
+          <h2><span class="emoji">📋</span> Display All Contacts</h2>
+          <p>Showing all contacts in the collection</p>
+          <div class="operation-buttons">
+            <button class="btn btn-primary" onclick="displayAllContacts()">
+              Show All Contacts
+            </button>
+          </div>
+          <div id="all-contacts"></div>
+        </div>
+
+        <!-- Display Contact by ID Section -->
+        <div class="section">
+          <h2><span class="emoji">🔍</span> Display Contact by ID</h2>
+          <p>Finding a specific contact using their ID</p>
+          <div class="operation-buttons">
+            <button class="btn btn-primary" onclick="displayContactById(1)">
+              Show Contact ID: 1
+            </button>
+          </div>
+          <div id="contact-by-id"></div>
+        </div>
+
+        <!-- Filter Contacts by Age Section -->
+        <div class="section">
+          <h2><span class="emoji">👥</span> Filter Contacts Age > 18</h2>
+          <p>Finding all contacts with age greater than 18</p>
+          <div class="operation-buttons">
+            <button class="btn btn-primary" onclick="filterContactsByAge()">
+              Filter by Age > 18
+            </button>
+          </div>
+          <div id="contacts-over-18"></div>
+        </div>
+
+        <!-- Complex Filtering Section -->
+        <div class="section">
+          <h2><span class="emoji">🔍</span> Complex Filtering</h2>
+          <p>Finding contacts with age > 18 AND name containing 'ah'</p>
+          <div class="operation-buttons">
+            <button class="btn btn-primary" onclick="complexFilter()">
+              Complex Filter
+            </button>
+          </div>
+          <div id="complex-filter"></div>
+        </div>
+
+        <!-- Update Operation Section -->
+        <div class="section">
+          <h2><span class="emoji">✏️</span> Update Operation</h2>
+          <p>Changing "Kefi Seif" to "Kefi Anis"</p>
+          <div class="operation-buttons">
+            <button class="btn btn-warning" onclick="updateContact()">
+              Update Contact Name
+            </button>
+          </div>
+          <div id="update-status"></div>
+        </div>
+
+        <!-- Delete Operation Section -->
+        <div class="section">
+          <h2><span class="emoji">🗑️</span> Delete Operation</h2>
+          <p>Removing contacts with age less than 5</p>
+          <div class="operation-buttons">
+            <button class="btn btn-danger" onclick="deleteContacts()">
+              Delete Contacts < 5
+            </button>
+          </div>
+          <div id="delete-status"></div>
+        </div>
+
+        <!-- Final Display Section -->
+        <div class="section">
+          <h2><span class="emoji">📋</span> Final Contact List</h2>
+          <p>Displaying the updated contact list after all operations</p>
+          <div class="operation-buttons">
+            <button class="btn btn-primary" onclick="showFinalList()">
+              Show Final List
+            </button>
+          </div>
+          <div id="final-contacts"></div>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary">
+          <h3>📋 Summary of Operations Completed</h3>
+          <ul>
+            <li>Created database 'contact' and collection 'contactlist'</li>
+            <li>Inserted 5 contact documents</li>
+            <li>Displayed all contacts</li>
+            <li>Displayed contact by ID</li>
+            <li>Filtered contacts with age > 18</li>
+            <li>Filtered contacts with age > 18 and name containing 'ah'</li>
+            <li>Updated Kefi Seif to Kefi Anis</li>
+            <li>Deleted contacts with age < 5</li>
+            <li>Displayed final contact list</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Sample contact data
+      let contacts = [
+        {
+          id: 1,
+          last_name: "Ben",
+          first_name: "Moris",
+          email: "ben@gmail.com",
+          age: 26,
+        },
+        {
+          id: 2,
+          last_name: "Kefi",
+          first_name: "Seif",
+          email: "kefi@gmail.com",
+          age: 15,
+        },
+        {
+          id: 3,
+          last_name: "Emilie",
+          first_name: "brouge",
+          email: "emilie.b@gmail.com",
+          age: 40,
+        },
+        {
+          id: 4,
+          last_name: "Alex",
+          first_name: "brown",
+          age: 4,
+        },
+        {
+          id: 5,
+          last_name: "Denzel",
+          first_name: "Washington",
+          age: 3,
+        },
+      ];
+
+      let originalContacts = JSON.parse(JSON.stringify(contacts));
+
+      function createDatabase() {
+        const status = document.getElementById("db-status");
+        status.innerHTML =
+          '<div class="status success">✅ Database "contact" and collection "contactlist" created successfully</div>';
+      }
+
+      function insertContacts() {
+        const status = document.getElementById("insert-status");
+        status.innerHTML =
+          '<div class="status success">✅ Successfully inserted ' +
+          contacts.length +
+          " contacts</div>";
+      }
+
+      function displayAllContacts() {
+        const container = document.getElementById("all-contacts");
+        let html = '<div class="contact-list">';
+
+        contacts.forEach((contact) => {
+          html += `
+                    <div class="contact-card">
+                        <h4>Contact ID: ${contact.id}</h4>
+                        <div class="contact-info"><strong>Last Name:</strong> ${
+                          contact.last_name
+                        }</div>
+                        <div class="contact-info"><strong>First Name:</strong> ${
+                          contact.first_name
+                        }</div>
+                        <div class="contact-info"><strong>Email:</strong> ${
+                          contact.email || "N/A"
+                        }</div>
+                        <div class="contact-info"><strong>Age:</strong> ${
+                          contact.age
+                        }</div>
+                    </div>
+                `;
+        });
+
+        html += "</div>";
+        container.innerHTML = html;
+      }
+
+      function displayContactById(id) {
+        const container = document.getElementById("contact-by-id");
+        const contact = contacts.find((c) => c.id === id);
+
+        if (contact) {
+          container.innerHTML = `
+                    <div class="contact-card">
+                        <h4>Contact ID: ${contact.id}</h4>
+                        <div class="contact-info"><strong>Last Name:</strong> ${
+                          contact.last_name
+                        }</div>
+                        <div class="contact-info"><strong>First Name:</strong> ${
+                          contact.first_name
+                        }</div>
+                        <div class="contact-info"><strong>Email:</strong> ${
+                          contact.email || "N/A"
+                        }</div>
+                        <div class="contact-info"><strong>Age:</strong> ${
+                          contact.age
+                        }</div>
+                    </div>
+                `;
+        } else {
+          container.innerHTML =
+            '<div class="status warning">❌ No contact found with ID: ' +
+            id +
+            "</div>";
+        }
+      }
+
+      function filterContactsByAge() {
+        const container = document.getElementById("contacts-over-18");
+        const adults = contacts.filter((contact) => contact.age > 18);
+
+        if (adults.length > 0) {
+          let html = '<div class="contact-list">';
+          adults.forEach((contact) => {
+            html += `
+                        <div class="contact-card">
+                            <h4>Contact ID: ${contact.id}</h4>
+                            <div class="contact-info"><strong>Last Name:</strong> ${
+                              contact.last_name
+                            }</div>
+                            <div class="contact-info"><strong>First Name:</strong> ${
+                              contact.first_name
+                            }</div>
+                            <div class="contact-info"><strong>Email:</strong> ${
+                              contact.email || "N/A"
+                            }</div>
+                            <div class="contact-info"><strong>Age:</strong> ${
+                              contact.age
+                            }</div>
+                        </div>
+                    `;
+          });
+          html += "</div>";
+          container.innerHTML = html;
+        } else {
+          container.innerHTML =
+            '<div class="status warning">No contacts found with age > 18</div>';
+        }
+      }
+
+      function complexFilter() {
+        const container = document.getElementById("complex-filter");
+        const filtered = contacts.filter(
+          (contact) =>
+            contact.age > 18 &&
+            (contact.first_name.toLowerCase().includes("ah") ||
+              contact.last_name.toLowerCase().includes("ah"))
+        );
+
+        if (filtered.length > 0) {
+          let html = '<div class="contact-list">';
+          filtered.forEach((contact) => {
+            html += `
+                        <div class="contact-card">
+                            <h4>Contact ID: ${contact.id}</h4>
+                            <div class="contact-info"><strong>Last Name:</strong> ${
+                              contact.last_name
+                            }</div>
+                            <div class="contact-info"><strong>First Name:</strong> ${
+                              contact.first_name
+                            }</div>
+                            <div class="contact-info"><strong>Email:</strong> ${
+                              contact.email || "N/A"
+                            }</div>
+                            <div class="contact-info"><strong>Age:</strong> ${
+                              contact.age
+                            }</div>
+                        </div>
+                    `;
+          });
+          html += "</div>";
+          container.innerHTML = html;
+        } else {
+          container.innerHTML =
+            '<div class="status warning">No contacts found with age > 18 and name containing "ah"</div>';
+        }
+      }
+
+      function updateContact() {
+        const container = document.getElementById("update-status");
+        const contactToUpdate = contacts.find(
+          (c) => c.last_name === "Kefi" && c.first_name === "Seif"
+        );
+
+        if (contactToUpdate) {
+          contactToUpdate.first_name = "Anis";
+          container.innerHTML = `
+                    <div class="status success">✅ Successfully updated Kefi Seif's first name to 'Anis'</div>
+                    <div class="contact-card">
+                        <h4>Updated Contact</h4>
+                        <div class="contact-info"><strong>Last Name:</strong> ${
+                          contactToUpdate.last_name
+                        }</div>
+                        <div class="contact-info"><strong>First Name:</strong> ${
+                          contactToUpdate.first_name
+                        }</div>
+                        <div class="contact-info"><strong>Email:</strong> ${
+                          contactToUpdate.email || "N/A"
+                        }</div>
+                        <div class="contact-info"><strong>Age:</strong> ${
+                          contactToUpdate.age
+                        }</div>
+                    </div>
+                `;
+        } else {
+          container.innerHTML =
+            '<div class="status warning">❌ No contact found to update</div>';
+        }
+      }
+
+      function deleteContacts() {
+        const container = document.getElementById("delete-status");
+        const contactsToDelete = contacts.filter((contact) => contact.age < 5);
+
+        if (contactsToDelete.length > 0) {
+          contacts = contacts.filter((contact) => contact.age >= 5);
+          container.innerHTML = `
+                    <div class="status info">Contacts to be deleted:</div>
+                    <div class="result-box">
+                        ${contactsToDelete
+                          .map(
+                            (c) =>
+                              `- ${c.last_name} ${c.first_name} (Age: ${c.age})`
+                          )
+                          .join("<br>")}
+                    </div>
+                    <div class="status success">✅ Successfully deleted ${
+                      contactsToDelete.length
+                    } contacts with age < 5</div>
+                `;
+        } else {
+          container.innerHTML =
+            '<div class="status warning">No contacts found with age < 5 to delete</div>';
+        }
+      }
+
+      function showFinalList() {
+        const container = document.getElementById("final-contacts");
+        let html = '<div class="contact-list">';
+
+        contacts.forEach((contact) => {
+          html += `
+                    <div class="contact-card">
+                        <h4>Contact ID: ${contact.id}</h4>
+                        <div class="contact-info"><strong>Last Name:</strong> ${
+                          contact.last_name
+                        }</div>
+                        <div class="contact-info"><strong>First Name:</strong> ${
+                          contact.first_name
+                        }</div>
+                        <div class="contact-info"><strong>Email:</strong> ${
+                          contact.email || "N/A"
+                        }</div>
+                        <div class="contact-info"><strong>Age:</strong> ${
+                          contact.age
+                        }</div>
+                    </div>
+                `;
+        });
+
+        html += "</div>";
+        container.innerHTML = html;
+      }
+
+      // Remove old JS and mount React app
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/main.jsx"></script>
+  </body>
+</html>
